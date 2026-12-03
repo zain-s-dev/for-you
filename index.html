@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A very important question 💌</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{--bg:#2a0f3a;--card:#3d1654;--ink:#fff1f6;--pink:#ff4d79;--butter:#ffe27a;--mute:#d9b8e8;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 50% 0%,#5a1f78 0,var(--bg) 60%);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;font-weight:600;overflow:hidden}
+main{min-height:100%;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:100%;max-width:420px;background:var(--card);border-radius:28px;padding:28px 22px 30px;text-align:center;box-shadow:0 0 0 3px var(--pink),8px 8px 0 3px var(--butter)}
+.hearts{font-size:20px;letter-spacing:4px;margin-bottom:6px;min-height:28px}
+.emoji{font-size:64px;line-height:1;margin:8px 0 10px}
+h1{font-family:'Bagel Fat One','Arial Rounded MT Bold',system-ui,sans-serif;font-weight:400;font-size:28px;line-height:1.2;margin:0 0 8px}
+p{margin:0 0 22px;color:var(--mute);font-size:16px;line-height:1.5}
+.row{display:flex;gap:14px;justify-content:center;align-items:center;min-height:64px}
+button{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;font:inherit;font-weight:800;font-size:18px;border:0;border-radius:999px;padding:14px 30px;cursor:pointer;transition:transform .15s}
+#yes{background:var(--pink);color:#fff;box-shadow:0 5px 0 #b02450}
+#yes:active{transform:translateY(3px);box-shadow:0 2px 0 #b02450}
+#no{background:var(--butter);color:#3a1d00;box-shadow:0 5px 0 #b59a2a;touch-action:none;z-index:5}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.invite{text-align:left}
+.invite h1{text-align:center;font-size:30px}
+.invite .big{font-size:17px;color:var(--ink);line-height:1.6}
+.slot{background:var(--bg);border-radius:16px;padding:14px 16px;margin:16px 0;font-size:16px;line-height:1.7}
+.sig{text-align:center;color:var(--butter);font-weight:800;margin:0}
+.fall{position:fixed;top:-40px;font-size:24px;animation:fall linear forwards;pointer-events:none;z-index:1}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.fall{display:none}button{transition:none}}
+</style>
+</head>
+<body>
+<main><div class="card" id="card"></div></main>
+<script>
+// ✏️ PERSONALISE HERE
+var NAME = "Gorgeous";
+var FROM = "Your favourite human";
+var WHEN = "Saturday, 7:00 PM";
+var WHERE = "A surprise spot (dress cute, I’ll handle the rest)";
+var PERK = "Dinner, dessert, and unlimited terrible jokes";
+
+var Q = [
+ {e:"🚜",t:"Be honest, "+NAME+"…",q:"Is it true that you snore like a tractor?"},
+ {e:"😏",t:"Quick check, "+NAME+"…",q:"Do you agree that I am, objectively, the most charming person you know?"},
+ {e:"😂",t:"Be honest now",q:"Do you admit I make you laugh even when you’re trying very hard not to?"},
+ {e:"🍕",t:"Important logistics",q:"Are you open to being fed delicious food at my expense?"},
+ {e:"🚗",t:"Safety briefing",q:"Can you handle sitting across from this much handsomeness for a whole evening?"},
+ {e:"🍰",t:"Non-negotiable",q:"Do you agree that dessert is always a yes?"},
+ {e:"💘",t:"The final boss",q:"Will you go on a date with me?"}
+];
+var NOS = ["No","Are you sure?","Nice try 😄","Too slow!","Can’t catch me","Wrong button","Nope, not today","Try again 😜","Almost…","Still no?"];
+var i = 0, dodges = 0, card = document.getElementById('card');
+
+function hearts(){var s='';for(var k=0;k<Q.length;k++)s+=k<i?'💖':'🤍';return s}
+
+function show(){
+  var d = Q[i];
+  card.innerHTML = '<div class="hearts" aria-label="Question '+(i+1)+' of '+Q.length+'">'+hearts()+'</div>'+
+    '<div class="emoji">'+d.e+'</div><h1>'+d.q+'</h1><p>'+d.t+'</p>'+
+    '<div class="row"><button id="yes">Yes</button><button id="no">No</button></div>';
+  dodges = 0;
+  var yes = document.getElementById('yes'), no = document.getElementById('no');
+  yes.onclick = function(){ i++; if(i<Q.length) show(); else finish(); };
+  var run = function(e){ if(e){e.preventDefault();} dodge(no, yes); };
+  no.addEventListener('pointerenter', run);
+  no.addEventListener('touchstart', run, {passive:false});
+  no.addEventListener('mousedown', run);
+  no.addEventListener('click', run);
+  no.addEventListener('focus', run);
+}
+
+function dodge(no, yes){
+  dodges++;
+  no.textContent = NOS[dodges % NOS.length];
+  var s = Math.min(1 + dodges*0.08, 1.6);
+  yes.style.transform = 'scale('+s+')';
+  no.style.position = 'fixed';
+  var w = no.offsetWidth, h = no.offsetHeight, pad = 12;
+  var maxX = window.innerWidth - w - pad, maxY = window.innerHeight - h - pad;
+  var r = yes.getBoundingClientRect(), x, y, tries = 0;
+  do {
+    x = pad + Math.random()*Math.max(maxX-pad,0);
+    y = pad + Math.random()*Math.max(maxY-pad,0);
+    tries++;
+  } while (tries<20 && x < r.right+10 && x+w > r.left-10 && y < r.bottom+10 && y+h > r.top-10);
+  no.style.left = x+'px'; no.style.top = y+'px';
+}
+
+function finish(){
+  card.className = 'card invite';
+  card.innerHTML = '<div class="emoji" style="text-align:center">💌</div>'+
+    '<h1>Dear '+NAME+',</h1>'+
+    '<div class="big">You’ve agreed that I’m charming, hilarious, and a great host of free dessert. Based on this airtight evidence, you are officially invited on a date with me.</div>'+
+    '<div class="slot"><b>When:</b> '+WHEN+'<br><b>Where:</b> '+WHERE+'<br><b>Includes:</b> '+PERK+'</div>'+
+    '<p class="big" style="color:var(--mute);font-size:15px">Screenshot this and send it back as your RSVP. Refunds are not available. 😉</p>'+
+    '<p class="sig">With love, '+FROM+' ❤️</p>';
+  var em = ['💖','💘','💕','✨','🌹'];
+  for(var k=0;k<40;k++){
+    var f = document.createElement('div');
+    f.className = 'fall'; f.textContent = em[k%em.length];
+    f.style.left = Math.random()*100+'vw';
+    f.style.animationDuration = (3+Math.random()*3)+'s';
+    f.style.animationDelay = (Math.random()*2)+'s';
+    document.body.appendChild(f);
+  }
+}
+show();
+</script>
+</body>
+</html>
